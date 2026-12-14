@@ -1,0 +1,45 @@
+/items:
+    get:
+      summary: List items
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of items
+    post:
+      summary: Create an item
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+      responses:
+        "201":
+          description: Item created
+  /items/{item_id}:
+    delete:
+      summary: Delete an item (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item deleted
+        "403":
+          description: Requires admin role
+        "404":
+          description: Item not found
