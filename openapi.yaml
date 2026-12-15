@@ -1,45 +1,529 @@
-/items:
-    get:
-      summary: List items
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: List of items
+openapi: 3.1.0
+info:
+  title: Secured FastAPI Service
+  version: 1.0.0
+paths:
+  /documents/upload:
     post:
-      summary: Create an item
-      security:
-        - bearerAuth: []
+      tags:
+      - Documents
+      summary: Upload Document
+      operationId: upload_document_documents_upload_post
       requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_upload_document_documents_upload_post'
         required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentUploadResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - OAuth2PasswordBearer: []
+  /documents:
+    get:
+      tags:
+      - Documents
+      summary: List Documents
+      operationId: list_documents_documents_get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 10
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentMetadata'
+                title: Response List Documents Documents Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /documents/search:
+    get:
+      tags:
+      - Documents
+      summary: Search Documents Api
+      operationId: search_documents_api_documents_search_get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+          title: Q
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 10
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSearchResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /documents/{document_id}:
+    get:
+      tags:
+      - Documents
+      summary: Get Document
+      operationId: get_document_documents__document_id__get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Document Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetailResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Documents
+      summary: Delete Document
+      operationId: delete_document_documents__document_id__delete
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Document Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /documents/{document_id}/download:
+    get:
+      tags:
+      - Documents
+      summary: Download Document
+      operationId: download_document_documents__document_id__download_get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Document Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /token:
+    post:
+      summary: Login
+      operationId: login_token_post
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Body_login_token_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /me:
+    get:
+      summary: Get Me
+      operationId: get_me_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - OAuth2PasswordBearer: []
+  /admin/stats:
+    get:
+      summary: Get Admin Stats
+      operationId: get_admin_stats_admin_stats_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - OAuth2PasswordBearer: []
+  /items:
+    get:
+      summary: List Items
+      operationId: list_items_items_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - OAuth2PasswordBearer: []
+    post:
+      summary: Create Item
+      operationId: create_item_items_post
+      requestBody:
         content:
           application/json:
             schema:
-              type: object
-              required: [name]
-              properties:
-                name:
-                  type: string
-                description:
-                  type: string
+              $ref: '#/components/schemas/ItemCreate'
+        required: true
       responses:
-        "201":
-          description: Item created
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - OAuth2PasswordBearer: []
   /items/{item_id}:
     delete:
-      summary: Delete an item (admin only)
+      summary: Delete Item
+      operationId: delete_item_items__item_id__delete
       security:
-        - bearerAuth: []
+      - OAuth2PasswordBearer: []
       parameters:
-        - name: item_id
-          in: path
-          required: true
-          schema:
-            type: integer
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Item Id
       responses:
-        "200":
-          description: Item deleted
-        "403":
-          description: Requires admin role
-        "404":
-          description: Item not found
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    Body_login_token_post:
+      properties:
+        grant_type:
+          anyOf:
+          - type: string
+            pattern: ^password$
+          - type: 'null'
+          title: Grant Type
+        username:
+          type: string
+          title: Username
+        password:
+          type: string
+          format: password
+          title: Password
+        scope:
+          type: string
+          title: Scope
+          default: ''
+        client_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Client Id
+        client_secret:
+          anyOf:
+          - type: string
+          - type: 'null'
+          format: password
+          title: Client Secret
+      type: object
+      required:
+      - username
+      - password
+      title: Body_login_token_post
+    Body_upload_document_documents_upload_post:
+      properties:
+        file:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_upload_document_documents_upload_post
+    DocumentDetailResponse:
+      properties:
+        id:
+          type: integer
+          title: Id
+        filename:
+          type: string
+          title: Filename
+        file_type:
+          type: string
+          title: File Type
+        uploaded_by:
+          type: string
+          title: Uploaded By
+        uploaded_at:
+          type: string
+          format: date-time
+          title: Uploaded At
+        extracted_text:
+          type: string
+          title: Extracted Text
+      type: object
+      required:
+      - id
+      - filename
+      - file_type
+      - uploaded_by
+      - uploaded_at
+      - extracted_text
+      title: DocumentDetailResponse
+    DocumentMetadata:
+      properties:
+        id:
+          type: integer
+          title: Id
+        filename:
+          type: string
+          title: Filename
+        file_type:
+          type: string
+          title: File Type
+        uploaded_by:
+          type: string
+          title: Uploaded By
+        uploaded_at:
+          type: string
+          format: date-time
+          title: Uploaded At
+      type: object
+      required:
+      - id
+      - filename
+      - file_type
+      - uploaded_by
+      - uploaded_at
+      title: DocumentMetadata
+    DocumentSearchResponse:
+      properties:
+        query:
+          type: string
+          title: Query
+        total_results:
+          type: integer
+          title: Total Results
+        results:
+          items:
+            $ref: '#/components/schemas/DocumentSearchResult'
+          type: array
+          title: Results
+      type: object
+      required:
+      - query
+      - total_results
+      - results
+      title: DocumentSearchResponse
+    DocumentSearchResult:
+      properties:
+        id:
+          type: integer
+          title: Id
+        filename:
+          type: string
+          title: Filename
+        file_type:
+          type: string
+          title: File Type
+        uploaded_by:
+          type: string
+          title: Uploaded By
+        uploaded_at:
+          type: string
+          format: date-time
+          title: Uploaded At
+        snippet:
+          type: string
+          title: Snippet
+      type: object
+      required:
+      - id
+      - filename
+      - file_type
+      - uploaded_by
+      - uploaded_at
+      - snippet
+      title: DocumentSearchResult
+    DocumentUploadResponse:
+      properties:
+        message:
+          type: string
+          title: Message
+        document:
+          $ref: '#/components/schemas/DocumentMetadata'
+      type: object
+      required:
+      - message
+      - document
+      title: DocumentUploadResponse
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    ItemCreate:
+      properties:
+        name:
+          type: string
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+      type: object
+      required:
+      - name
+      title: ItemCreate
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    OAuth2PasswordBearer:
+      type: oauth2
+      flows:
+        password:
+          scopes: {}
+          tokenUrl: token

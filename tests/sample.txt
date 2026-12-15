@@ -1,0 +1,1 @@
+FastAPI is a Python framework. It supports authentication and REST API development.

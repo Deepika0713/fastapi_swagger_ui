@@ -18,3 +18,12 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# SQLite database
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# Uploaded documents
+uploads/*
+!uploads/.gitkeep

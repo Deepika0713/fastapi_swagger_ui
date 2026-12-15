@@ -2,9 +2,9 @@ from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 from app.auth import authenticate_user, create_access_token, get_current_user, require_role
-
+from app.routes.documents import router as documents_router
 app = FastAPI(title="Secured FastAPI Service", version="1.0.0")
-
+app.include_router(documents_router)
 # In-memory store for testing
 ITEMS_DB: dict[int, dict] = {
     1: {"id": 1, "name": "Starter Item", "owner": "alice"}

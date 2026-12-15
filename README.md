@@ -1,129 +1,125 @@
-# Secured FastAPI Service
+# FastAPI Document Search API
 
-A FastAPI REST API designed with OpenAPI/Swagger and secured with OAuth2 password login, Argon2 password hashing, JWT Bearer authentication, and role-based access control (RBAC).
+A secure REST API built using FastAPI that supports JWT authentication, role-based access control, document uploads, text extraction and full-text keyword search.
 
 ## Features
 
-- **OpenAPI / Swagger UI:** Interactive API documentation at `/docs` with built-in Bearer authentication.
-- **JWT Authentication:** Issues signed `HS256` access tokens via `POST /token` with a 30-minute expiration.
-- **Password Hashing:** Uses `pwdlib` with Argon2 for secure password verification.
-- **Role-Based Authorization (RBAC):** Separates standard authenticated endpoints (`get_current_user`) from admin-only endpoints (`require_role("admin")`).
-- **CRUD Endpoints:** Supports listing, creating (`POST`), and deleting (`DELETE`) items with Pydantic validation.
+- JWT-based authentication.
+- Role-Based Access Control (RBAC).
+- Password hashing using Argon2.
+- Existing item CRUD operations.
+- Upload PDF, DOCX and TXT documents.
+- Extract text from uploaded documents.
+- Store document metadata and extracted content using SQLite.
+- Full-text keyword search using SQLite FTS5.
+- List, view and download uploaded documents.
+- Admin-only document upload and deletion.
+- Interactive API documentation using Swagger UI.
+
+## Technology Stack
+
+- Python
+- FastAPI
+- SQLite
+- SQLite FTS5
+- Pydantic
+- PyJWT
+- Argon2
+- pypdf
+- python-docx
 
 ## Project Structure
 
 ```text
-swagger/
-├── openapi.yaml        # OpenAPI 3.0 specification exported from Swagger Editor
-└── app/
-    ├── __init__.py
-    ├── auth.py         # Password hashing, JWT creation/decoding, and RBAC dependencies
-    └── main.py         # FastAPI app, login route, and protected endpoints
+app/
+├── main.py
+├── auth.py
+├── database.py
+├── models.py
+├── routes/
+│   └── documents.py
+└── services/
+    ├── document_parser.py
+    └── search_service.py
+
+data/
+uploads/
+tests/
+requirements.txt
+openapi.yaml
 ```
-
-## Prerequisites
-
-- Python 3.9+
-- Virtual environment (`venv`)
 
 ## Installation
 
-### Windows (PowerShell)
-
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install fastapi uvicorn pyjwt "pwdlib[argon2]" python-multipart
-```
-
-### macOS / Linux
+Clone the repository:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install fastapi uvicorn pyjwt "pwdlib[argon2]" python-multipart
+git clone https://github.com/Deepika0713/fastapi_swagger_ui.git
+cd fastapi_swagger_ui
 ```
 
-## Configuration
-
-Set a strong secret key in your environment before running in production (defaults to a development key if unset):
-
-```powershell
-# Windows PowerShell
-$env:JWT_SECRET = "your-long-random-secret-key"
-```
+Install dependencies:
 
 ```bash
-# macOS / Linux
-export JWT_SECRET="your-long-random-secret-key"
+pip install -r requirements.txt
 ```
 
-## Running the Server
+Initialize the document database if necessary:
+
+```bash
+python -m app.database
+```
+
+Run the application:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Once running, the API is available at `http://127.0.0.1:8000` and interactive docs are at `http://127.0.0.1:8000/docs`.
+## API Documentation
 
-## Demo Users
+Open Swagger UI:
 
-| Username | Password | Role | Permissions |
-| :--- | :--- | :--- | :--- |
-| `alice` | `secret123` | `admin` | Full access (including `GET /admin/stats` and `DELETE /items/{item_id}`) |
-| `bob` | `secret123` | `viewer` | Authenticated access (`GET /me`, `GET /items`, `POST /items`; `403` on admin routes) |
-
-## API Endpoints
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/token` | Public | Authenticates `username` and `password` (`x-www-form-urlencoded`) and returns a Bearer JWT |
-| `GET` | `/me` | Authenticated | Returns the current user's username and role |
-| `GET` | `/items` | Authenticated | Lists all items |
-| `POST` | `/items` | Authenticated | Creates a new item (`name`, optional `description`) and returns `201 Created` |
-| `DELETE` | `/items/{item_id}` | `admin` only | Deletes an item by ID (`403` for non-admins, `404` if not found) |
-| `GET` | `/admin/stats` | `admin` only | Returns admin statistics (`403` for non-admins) |
-
-## Testing the API
-
-### 1. Swagger UI
-
-1. Open `http://127.0.0.1:8000/docs`.
-2. Click **Authorize** at the top right.
-3. Enter `username` (`alice` or `bob`) and `password` (`secret123`), leaving `client_id` and `client_secret` blank.
-4. Click **Authorize**, then **Close**.
-5. Expand any endpoint, click **Try it out**, and click **Execute**.
-
-### 2. Postman
-
-1. **Get a token:** Send a `POST` request to `http://127.0.0.1:8000/token`.
-   - Under **Body**, select **`x-www-form-urlencoded`**.
-   - Add two rows: `username` = `alice`, `password` = `secret123`.
-   - Click **Send** and copy `access_token` from the response.
-2. **Call protected routes:** Open a request for `GET /items`, `POST /items`, or `DELETE /items/2`.
-   - Under **Authorization**, select **Bearer Token** and paste the `access_token`.
-   - For `POST /items`, set **Body > raw > JSON** to `{"name": "Laptop", "description": "Work device"}`.
-   - Click **Send**.
-
-### 3. PowerShell
-
-```powershell
-# Log in and store the token
-$token = (Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/token" -Body @{ username = "alice"; password = "secret123" }).access_token
-$headers = @{ Authorization = "Bearer $token" }
-
-# List items
-Invoke-RestMethod -Method Get -Uri "http://127.0.0.1:8000/items" -Headers $headers
-
-# Create an item
-$body = '{"name": "Laptop", "description": "Work device"}'
-Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/items" -Headers $headers -ContentType "application/json" -Body $body
-
-# Delete item 2 (admin only)
-Invoke-RestMethod -Method Delete -Uri "http://127.0.0.1:8000/items/2" -Headers $headers
+```text
+http://127.0.0.1:8000/docs
 ```
 
-## Production Notes
+## Document API Endpoints
 
-- Replace the in-memory `USERS_DB` and `ITEMS_DB` dictionaries with a persistent database such as SQLite or PostgreSQL via SQLAlchemy.
-- Always set `JWT_SECRET` via environment variables or a `.env` file rather than using the development fallback.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/documents/upload` | Upload a document |
+| GET | `/documents` | List documents |
+| GET | `/documents/search` | Search document contents |
+| GET | `/documents/{document_id}` | Retrieve document details |
+| GET | `/documents/{document_id}/download` | Download document |
+| DELETE | `/documents/{document_id}` | Delete document |
+
+## Storage
+
+- Original uploaded files are stored in `uploads/`.
+- Document metadata and extracted text are stored in `data/documents.db`.
+- Searchable document content is indexed using SQLite FTS5.
+
+## Access Control
+
+- Authenticated users can list, search, view and download documents.
+- Admin users can upload and delete documents.
+
+## Limitations
+
+- Scanned PDFs requiring OCR are not supported in the current version.
+- Search uses keyword-based full-text indexing rather than semantic search.
+- SQLite is used for local metadata and search storage.
+
+## Future Enhancements
+
+- OCR support for scanned documents.
+- Semantic search using embeddings.
+- Vector database integration.
+- AI-powered question answering over uploaded documents.
+- Document-level access permissions.
+
+## License
+
+Add your chosen project license here.

@@ -3,3 +3,6 @@ uvicorn
 pyjwt
 pwdlib[argon2]
 python-multipart
+pypdf
+python-docx
+python-multipart
