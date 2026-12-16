@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Search | Workspace</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <h2>DocSearch</h2>
+        <div>
+            <span id="userStatus">Not logged in</span>
+            <button id="logoutBtn" hidden>Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section id="loginSection" class="panel">
+            <h1>Welcome back</h1>
+            <p>Sign in to access your documents.</p>
+
+            <form id="loginForm">
+                <input id="username" placeholder="Username" required>
+                <input id="password" type="password"
+                       placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+
+            <p id="loginMessage"></p>
+        </section>
+
+        <section id="appSection" hidden>
+
+            <h1>Document Workspace</h1>
+            <p>Upload, manage and search your documents.</p>
+
+            <section class="panel">
+                <h2>Upload Document</h2>
+
+                <form id="uploadForm">
+                    <input type="file" id="documentFile"
+                           accept=".pdf,.docx,.txt" required>
+                    <button type="submit">Upload</button>
+                </form>
+
+                <p id="uploadMessage"></p>
+            </section>
+
+            <section class="panel">
+                <h2>Search Documents</h2>
+
+                <form id="searchForm">
+                    <input id="searchQuery"
+                           placeholder="Search for keywords..."
+                           required>
+                    <button type="submit">Search</button>
+                </form>
+
+                <div id="searchResults"></div>
+            </section>
+
+            <section class="panel">
+                <h2>All Documents</h2>
+                <button id="refreshBtn">Refresh Documents</button>
+                <div id="documentList"></div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

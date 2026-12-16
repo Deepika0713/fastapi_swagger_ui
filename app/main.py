@@ -3,7 +3,22 @@ from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 from app.auth import authenticate_user, create_access_token, get_current_user, require_role
 from app.routes.documents import router as documents_router
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
 app = FastAPI(title="Secured FastAPI Service", version="1.0.0")
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=FRONTEND_DIR),
+    name="static",
+)
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(FRONTEND_DIR / "index.html")
 app.include_router(documents_router)
 # In-memory store for testing
 ITEMS_DB: dict[int, dict] = {
